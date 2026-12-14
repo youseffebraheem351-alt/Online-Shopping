@@ -15,18 +15,20 @@ import { CartComponent } from '../padges/all/cart/cart.component';
 import { HeartComponent } from '../padges/heart/heart.component';
 
 export const routes: Routes = [
-  { path: '', redirectTo: 'login', pathMatch: 'full' },
+  // Guests land on the shop, not the login page.
+  { path: '', redirectTo: 'all', pathMatch: 'full' },
 
   { path: 'login', component: LoginComponent, title: 'Login' },
   { path: 'register', component: RegisterComponent, title: 'Register' },
 
-  // ✅ كل الصفحات المستقلة هنا
-  { path: 'all', component: AllComponent, title: 'All', canActivate: [authGuard] },
-  { path: 'men', component: MenComponent, title: 'Men', canActivate: [authGuard] },
-  { path: 'woman', component: WomenComponent, title: 'Woman', canActivate: [authGuard] },
-  { path: 'jewerly', component: JewerlyComponent, title: 'Jewerly', canActivate: [authGuard] },
-  { path: 'electorinc', component: ElectorincComponent, title: 'Electronics', canActivate: [authGuard] },
-  { path: 'details/:id', component: DetailsComponent, title: 'Details', canActivate: [authGuard] },
+  // Browsing is public: the listing pages need no account.
+  { path: 'all', component: AllComponent, title: 'All' },
+  { path: 'men', component: MenComponent, title: 'Men' },
+  { path: 'woman', component: WomenComponent, title: 'Woman' },
+  { path: 'jewerly', component: JewerlyComponent, title: 'Jewerly' },
+  { path: 'electorinc', component: ElectorincComponent, title: 'Electronics' },
+  // Opening a product is where an account starts, so a guest lands on the sign-up page.
+  { path: 'details/:id', component: DetailsComponent, title: 'Details', canActivate: [authGuard], data: { redirectTo: '/register' } },
 
   // ✅ راوت كارت الجديد
   { path: 'cart', component: CartComponent, title: 'Cart', canActivate: [authGuard] },
