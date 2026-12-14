@@ -56,6 +56,11 @@ export class NavbarComponent implements OnInit {
     this.mobileMenuOpen = !this.mobileMenuOpen;
   }
 
+  // Guests can browse the shop, so the navbar shows sign-in actions until there is a session.
+  get isLoggedIn(): boolean {
+    return typeof window !== 'undefined' && localStorage.getItem('token') === 'true';
+  }
+
   logout() {
     localStorage.removeItem('token');
     this.router.navigate(['/login']);

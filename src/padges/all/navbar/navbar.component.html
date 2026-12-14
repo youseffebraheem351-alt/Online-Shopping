@@ -75,14 +75,25 @@
           </a>
         </div>
 
-        <!-- Logout Button -->
+        <!-- Account -->
         <button
+          *ngIf="isLoggedIn"
           (click)="logout()"
           class="ml-4 bg-red-600 hover:bg-red-700 px-4 py-2 rounded text-white font-medium transition"
           type="button"
         >
           Logout
         </button>
+        <ng-container *ngIf="!isLoggedIn">
+          <a routerLink="/login"
+            class="ml-4 bg-green-500 hover:bg-green-600 px-4 py-2 rounded text-white font-medium transition">
+            Login
+          </a>
+          <a routerLink="/register"
+            class="ml-2 bg-green-500 hover:bg-green-600 px-4 py-2 rounded text-white font-medium transition">
+            Register
+          </a>
+        </ng-container>
       </div>
 
       <!-- Mobile Toggle -->
@@ -135,14 +146,23 @@
       </span>
     </a>
 
-    <!-- Logout Button for Mobile -->
+    <!-- Account for Mobile -->
     <button
+      *ngIf="isLoggedIn"
       (click)="logout()"
       class="w-full bg-red-600 hover:bg-red-700 px-4 py-2 rounded text-white font-medium transition mt-2"
       type="button"
     >
       Logout
     </button>
+    <ng-container *ngIf="!isLoggedIn">
+      <a routerLink="/login" class="block w-full text-center bg-green-500 hover:bg-green-600 px-4 py-2 rounded text-white font-medium transition mt-2">
+        Login
+      </a>
+      <a routerLink="/register" class="block w-full text-center bg-green-500 hover:bg-green-600 px-4 py-2 rounded text-white font-medium transition mt-2">
+        Register
+      </a>
+    </ng-container>
   </div>
 </nav>
 
