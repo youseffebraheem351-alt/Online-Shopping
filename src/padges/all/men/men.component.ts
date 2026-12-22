@@ -1,5 +1,5 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
-import { AllService } from '../../../servies/all.service';
+import { AllService, CatalogState } from '../../../servies/all.service';
 import { Inter } from '../../../interfase/inter';
 import { Subscription } from 'rxjs';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
@@ -15,12 +15,12 @@ import { NgClass } from '@angular/common';
   styleUrls: ['./men.component.css']
 })
 export class MenComponent implements OnInit, OnDestroy {
-  men!: Inter[];
-  menSub!: Subscription;
+  state: CatalogState = { items: [], loading: true, offline: false };
+  skeletons = [1, 2, 3, 4, 5, 6, 7, 8];
   wishlist: any[] = [];
-  wishlistSub!: Subscription;
 
-  activeViewId: number | null = null;
+  private productsSub?: Subscription;
+  private wishlistSub?: Subscription;
 
   constructor(
     private _AllService: AllService,
@@ -30,21 +30,26 @@ export class MenComponent implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit(): void {
-    this.menSub = this._AllService.mendata().subscribe({
-      next: (data) => {
-        this.men = data;
-      }
+    this.productsSub = this._AllService.catalog("men's clothing").subscribe(state => {
+      this.state = state;
     });
 
-    // استمع للتغيرات في القلوب
+    // ✅ استمع للتغيرات في القلوب
     this.wishlistSub = this._HeartService.wishlistItems.subscribe(items => {
       this.wishlist = items;
     });
   }
 
   ngOnDestroy(): void {
-    this.menSub?.unsubscribe();
+    this.productsSub?.unsubscribe();
     this.wishlistSub?.unsubscribe();
+  }
+
+  reload(): void {
+    this.productsSub?.unsubscribe();
+    this.productsSub = this._AllService.retry("men's clothing").subscribe(state => {
+      this.state = state;
+    });
   }
 
   goToDetails(id: number) {

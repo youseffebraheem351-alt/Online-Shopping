@@ -1,10 +1,10 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
-import { AllService } from '../../../servies/all.service';
+import { AllService, CatalogState } from '../../../servies/all.service';
 import { Inter } from '../../../interfase/inter';
 import { Subscription } from 'rxjs';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
-import { HeartService } from '../../../servies/heart.service';
 import { CartService } from '../../../servies/cart.service';
+import { HeartService } from '../../../servies/heart.service';
 import { NgClass } from '@angular/common';
 
 @Component({
@@ -15,33 +15,49 @@ import { NgClass } from '@angular/common';
   styleUrls: ['./jewerly.component.css']
 })
 export class JewerlyComponent implements OnInit, OnDestroy {
-  jew!: Inter[];
-  jewSub!: Subscription;
+  state: CatalogState = { items: [], loading: true, offline: false };
+  skeletons = [1, 2, 3, 4, 5, 6, 7, 8];
   wishlist: any[] = [];
-  wishlistSub!: Subscription;
+
+  private productsSub?: Subscription;
+  private wishlistSub?: Subscription;
 
   constructor(
     private _AllService: AllService,
-    private _HeartService: HeartService,
+    private router: Router,
     private _CartService: CartService,
-    private router: Router
+    private _HeartService: HeartService
   ) {}
 
   ngOnInit(): void {
-    this.jewSub = this._AllService.Jewerly().subscribe({
-      next: (data) => {
-        this.jew = data;
-      }
+    this.productsSub = this._AllService.catalog('jewelery').subscribe(state => {
+      this.state = state;
     });
 
+    // ✅ استمع للتغيرات في القلوب
     this.wishlistSub = this._HeartService.wishlistItems.subscribe(items => {
       this.wishlist = items;
     });
   }
 
   ngOnDestroy(): void {
-    this.jewSub?.unsubscribe();
+    this.productsSub?.unsubscribe();
     this.wishlistSub?.unsubscribe();
+  }
+
+  reload(): void {
+    this.productsSub?.unsubscribe();
+    this.productsSub = this._AllService.retry('jewelery').subscribe(state => {
+      this.state = state;
+    });
+  }
+
+  goToDetails(id: number) {
+    this.router.navigate(['/details', id]);
+  }
+
+  addToCart(item: Inter) {
+    this._CartService.addToCart(item);
   }
 
   isInWishlist(id: number): boolean {
@@ -54,13 +70,5 @@ export class JewerlyComponent implements OnInit, OnDestroy {
     } else {
       this._HeartService.addToWishlist(item);
     }
-  }
-
-  addToCart(item: Inter) {
-    this._CartService.addToCart(item);
-  }
-
-  goToDetails(id: number) {
-    this.router.navigate(['/details', id]);
   }
 }

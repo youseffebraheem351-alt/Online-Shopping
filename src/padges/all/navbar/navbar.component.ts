@@ -1,6 +1,7 @@
 import { Component, OnInit, Renderer2 } from '@angular/core';
 import { CommonModule, NgIf } from '@angular/common';
-import { RouterLink, RouterLinkActive, Router } from '@angular/router';
+import { NavigationEnd, RouterLink, RouterLinkActive, Router } from '@angular/router';
+import { filter } from 'rxjs/operators';
 import { CartService } from '../../../servies/cart.service';
 import { HeartService } from '../../../servies/heart.service';
 
@@ -30,6 +31,13 @@ export class NavbarComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
+    // The mobile menu closes as soon as a category (or any link) is opened.
+    this.router.events
+      .pipe(filter(event => event instanceof NavigationEnd))
+      .subscribe(() => {
+        this.mobileMenuOpen = false;
+      });
+
     this._CartService.cartItems.subscribe((items: any[]) => {
       this.cartCount = items.length;
     });

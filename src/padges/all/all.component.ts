@@ -1,5 +1,5 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
-import { AllService } from '../../servies/all.service';
+import { AllService, CatalogState } from '../../servies/all.service';
 import { Inter } from '../../interfase/inter';
 import { Subscription } from 'rxjs';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
@@ -10,17 +10,17 @@ import { NgClass } from '@angular/common';
 @Component({
   selector: 'app-all',
   standalone: true,
-  imports: [NgClass , RouterLink , RouterLinkActive],
+  imports: [RouterLink, RouterLinkActive, NgClass],
   templateUrl: './all.component.html',
   styleUrls: ['./all.component.css']
 })
 export class AllComponent implements OnInit, OnDestroy {
-  all!: Inter[];
-  allSub!: Subscription;
+  state: CatalogState = { items: [], loading: true, offline: false };
+  skeletons = [1, 2, 3, 4, 5, 6, 7, 8];
   wishlist: any[] = [];
-  wishlistSub!: Subscription;
 
-  activeViewId: number | null = null;
+  private productsSub?: Subscription;
+  private wishlistSub?: Subscription;
 
   constructor(
     private _AllService: AllService,
@@ -30,10 +30,8 @@ export class AllComponent implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit(): void {
-    this.allSub = this._AllService.getdata().subscribe({
-      next: (data) => {
-        this.all = data;
-      }
+    this.productsSub = this._AllService.catalog().subscribe(state => {
+      this.state = state;
     });
 
     // ✅ استمع للتغيرات في القلوب
@@ -43,8 +41,15 @@ export class AllComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
-    this.allSub?.unsubscribe();
+    this.productsSub?.unsubscribe();
     this.wishlistSub?.unsubscribe();
+  }
+
+  reload(): void {
+    this.productsSub?.unsubscribe();
+    this.productsSub = this._AllService.retry().subscribe(state => {
+      this.state = state;
+    });
   }
 
   goToDetails(id: number) {

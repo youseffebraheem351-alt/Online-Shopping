@@ -1,7 +1,8 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { AllService } from '../../../servies/all.service';
 import { ActivatedRoute } from '@angular/router';
 import { Inter } from '../../../interfase/inter';
+import { Subscription } from 'rxjs';
 
 @Component({
   selector: 'app-details',
@@ -10,18 +11,22 @@ import { Inter } from '../../../interfase/inter';
   templateUrl: './details.component.html',
   styleUrl: './details.component.css'
 })
-export class DetailsComponent implements OnInit {
+export class DetailsComponent implements OnInit, OnDestroy {
   constructor(private _AllService: AllService, private _ActivatedRoute: ActivatedRoute) {}
-  detail!: Inter;
+  detail?: Inter;
+  loading = true;
+
+  private detailSub?: Subscription;
 
   ngOnInit(): void {
-    const gamesid = this._ActivatedRoute.snapshot.paramMap.get("id");
-    this._AllService.details(gamesid).subscribe({
-      next: (data) => {
-        console.log(data);
-        this.detail = data;
-      },
-      
+    const productId = this._ActivatedRoute.snapshot.paramMap.get('id');
+    this.detailSub = this._AllService.details(productId).subscribe(detail => {
+      this.detail = detail;
+      this.loading = false;
     });
+  }
+
+  ngOnDestroy(): void {
+    this.detailSub?.unsubscribe();
   }
 }
